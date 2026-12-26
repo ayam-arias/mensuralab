@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Si usa este material, cítelo con estos datos."
+type: software
+title: "MensuraLab: laboratorio virtual de instrumental topográfico y GNSS"
+date-released: "2026-12-01"
+abstract: "Laboratorio web de topografía y geodesia para practicar lectura de mira, nivelación, transformación de coordenadas, poligonal, replanteo, vuelo RPAS y GNSS."
+authors:
+  - given-names: "Ian"
+    family-names: "Arias-Carrasco"
+    orcid: "https://orcid.org/0009-0000-6518-7572"
+    affiliation: "Instituto Profesional Santo Tomás"
+repository-code: "https://github.com/ayam-arias/mensuralab"
+url: "https://ayam-arias.github.io/mensuralab/"
+keywords:
+  - "topografía"
+  - "GNSS"
+  - "geodesia"
+  - "laboratorio virtual"
+  - "educación"
