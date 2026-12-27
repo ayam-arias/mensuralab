@@ -4,6 +4,34 @@ Laboratorio virtual de instrumental topográfico y GNSS para estudiantes de geom
 
 **Abrir:** https://ayam-arias.github.io/mensuralab/
 
+## Ecosistema: un repositorio, seis versiones
+
+| Laboratorio | Santo Tomás | AIEP | IPLACEX |
+|---|---|---|---|
+| **MensuraLab** (geomensura) | [abrir](https://ayam-arias.github.io/mensuralab/) | [abrir](https://ayam-arias.github.io/mensuralab/aiep/) | [abrir](https://ayam-arias.github.io/mensuralab/iplacex/) |
+| **ObraLab** (construcción) | [abrir](https://ayam-arias.github.io/mensuralab/obralab/santotomas/) | [abrir](https://ayam-arias.github.io/mensuralab/obralab/aiep/) | [abrir](https://ayam-arias.github.io/mensuralab/obralab/iplacex/) |
+
+Las seis versiones se generan desde `nucleo/`. **No edite los `index.html` publicados**: se sobrescriben. Cambie el núcleo y ejecute:
+
+```bash
+python3 nucleo/build.py
+```
+
+| Archivo | Qué controla | A quién afecta |
+|---|---|---|
+| `nucleo/build.py` | Colores, nombres y carreras de cada institución | Las seis |
+| `nucleo/dron.js` | Fotogrametría con dron | Las seis |
+| `nucleo/comun.js`, `comun.css` | Funciones y estilo compartidos | Las seis |
+| `nucleo/obra.js` | Cubicación, enfierradura, trazado y programación | Las tres ObraLab |
+| `nucleo/src/mensuralab.html` | Base de MensuraLab | Las tres MensuraLab |
+| `nucleo/src/obralab/` | Base de ObraLab | Las tres ObraLab |
+
+El módulo de dron se apoya en el [curso de fotogrametría con drones](https://ayam-arias.github.io/fotogrametria-aerocursos/).
+
+## Uso de IA
+
+Parte del código y de los textos se desarrolló con asistencia de Claude (Anthropic). El autor es responsable del contenido.
+
 ## Módulos
 
 | Módulo | Qué se practica |
@@ -14,6 +42,7 @@ Laboratorio virtual de instrumental topográfico y GNSS para estudiantes de geom
 | Poligonal | Cálculo de poligonales |
 | Replanteo | Replanteo de puntos |
 | Vuelo RPAS | Traslape longitudinal y lateral |
+| Fotogrametría | GSD, plan de vuelo y RMSE con puntos de chequeo |
 | GNSS | Constelaciones y posicionamiento |
 | Equipos | Catálogo de instrumental |
 | Unidades | Conversión de unidades |

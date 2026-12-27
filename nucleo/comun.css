@@ -1,0 +1,18 @@
+.gx-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 14px;margin-bottom:8px}
+.gx-g label{display:block;font-size:13px;margin:6px 0 3px}
+.gx-g input,#gx-cub select,.card textarea{width:100%;padding:9px 10px;border:1px solid #c3c9d6;border-radius:8px;font:inherit;background:#fff;color:#17211d}
+.gx-t{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.gx-t td{padding:6px 4px;border-bottom:1px solid #e3e6ee;vertical-align:top}
+.gx-t td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.gx-gantt{display:grid;grid-template-columns:minmax(110px,30%) 1fr;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.gx-gantt small{display:block;opacity:.65}
+.gx-gantt i{display:block;background:#eceef4;border-radius:6px;height:18px;overflow:hidden}
+.gx-gantt i b{display:block;height:100%;background:#9aa3b8}
+.gx-gantt i b.cr{background:var(--gx-ac)}
+.gx-eco{max-width:1240px;margin:0 auto;padding:14px 20px;font-size:13px;text-align:center}
+.gx-eco a{display:inline-block;margin:3px 6px;color:inherit;text-decoration:underline}
+.gx-marca{font-weight:800;font-size:26px;letter-spacing:1px;color:#fff}
+.grid2>*,.cols2>*,.cols3>*,.gx-g>*{min-width:0}
+.card{min-width:0;max-width:100%;overflow-x:auto}
+@media(max-width:600px){.grid2,.cols2,.cols3{grid-template-columns:minmax(0,1fr)!important}main{padding:12px!important}
+ .card svg,.card canvas{max-width:100%;height:auto}input,select{max-width:100%}}
