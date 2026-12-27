@@ -4,18 +4,20 @@ Laboratorio virtual de instrumental topográfico y GNSS para estudiantes de geom
 
 **Abrir:** https://ayam-arias.github.io/mensuralab/
 
-## Ecosistema: un repositorio, seis versiones
+## Ecosistema: dos repositorios, seis versiones
 
 | Laboratorio | Santo Tomás | AIEP | IPLACEX |
 |---|---|---|---|
 | **MensuraLab** (geomensura) | [abrir](https://ayam-arias.github.io/mensuralab/) | [abrir](https://ayam-arias.github.io/mensuralab/aiep/) | [abrir](https://ayam-arias.github.io/mensuralab/iplacex/) |
-| **ObraLab** (construcción) | [abrir](https://ayam-arias.github.io/mensuralab/obralab/santotomas/) | [abrir](https://ayam-arias.github.io/mensuralab/obralab/aiep/) | [abrir](https://ayam-arias.github.io/mensuralab/obralab/iplacex/) |
+| **ObraLab** (construcción) | [abrir](https://ayam-arias.github.io/obralab/santotomas/) | [abrir](https://ayam-arias.github.io/obralab/aiep/) | [abrir](https://ayam-arias.github.io/obralab/) |
 
 Las seis versiones se generan desde `nucleo/`. **No edite los `index.html` publicados**: se sobrescriben. Cambie el núcleo y ejecute:
 
 ```bash
 python3 nucleo/build.py
 ```
+
+ObraLab se publica en el repositorio [obralab](https://github.com/ayam-arias/obralab), que debe estar clonado al lado de este.
 
 | Archivo | Qué controla | A quién afecta |
 |---|---|---|
