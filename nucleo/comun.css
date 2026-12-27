@@ -16,3 +16,6 @@
 .card{min-width:0;max-width:100%;overflow-x:auto}
 @media(max-width:600px){.grid2,.cols2,.cols3{grid-template-columns:minmax(0,1fr)!important}main{padding:12px!important}
  .card svg,.card canvas{max-width:100%;height:auto}input,select{max-width:100%}}
+.gx-r{font-size:13px}.gx-r th{text-align:left;padding:5px 4px;border-bottom:2px solid #c3c9d6}.gx-r td:last-child{text-align:left}
+.gx-si{color:#0a7a41}.gx-no{color:#b00d19}
+.gx-chk{display:block;margin:8px 0;font-size:14px}.gx-chk input{width:auto;margin-right:8px}

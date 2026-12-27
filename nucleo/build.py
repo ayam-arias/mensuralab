@@ -76,14 +76,25 @@ def mensuralab(k, ruta):
     s = sub(s, '<section id="gnss">', '<section id="foto"><div id="gx-dron"></div></section>\n<section id="gnss">')
     s = sub(s, "  uni: '<path", "  foto: '<rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"12\" cy=\"13\" r=\"4\"/><path d=\"M8 6l2-3h4l2 3\"/>',\n  uni: '<path")
     s = sub(s, '  gnss: ["GNSS', '  foto: ["Fotogrametría con dron", "GSD, plan de vuelo y control de calidad con puntos de chequeo.", "#2b6f3e"],\n  gnss: ["GNSS')
+    s = sub(s, '<button data-t="gnss">GNSS</button>', "".join(f'<button data-t="{t}">{nom}</button>\n    ' for t,nom,_ in TERRENO) + '<button data-t="gnss">GNSS</button>')
+    s = sub(s, '<section id="gnss">', "".join(f'<section id="{t}"><div id="gx-{t}"></div></section>\n' for t,_,_ in TERRENO) + '<section id="gnss">')
+    s = sub(s, "  uni: '<path", "".join(f"  {t}: '{ICONOS[t]}',\n" for t,_,_ in TERRENO) + "  uni: '<path")
+    s = sub(s, '  gnss: ["GNSS', "".join(f'  {t}: ["{tit}", "{d}", "{ICOLOR[t]}"],\n' for t,(tit,d) in TITULOS.items()) + '  gnss: ["GNSS')
     s = sub(s, "<footer>", eco("MensuraLab", ruta) + "\n<footer>")
+    s = sub(s, '<h3>Referencias</h3>', '<h3>Referencias</h3>\n    <p class="ref">American Association of State Highway and Transportation Officials. (2018). <i>A policy on geometric design of highways and streets</i> (7.ª ed.). AASHTO.</p>\n    <p class="ref">Dirección de Vialidad. (s. f.). <i>Manual de carreteras</i> (Vol. 3). Ministerio de Obras Públicas de Chile.</p>')
     i_body = s.rindex("</body>")
-    js = f"<script>\n{read('comun.js')}\n{read('dron.js')}\n</script>\n"
+    js = f"<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('terreno.js')}\n</script>\n"
     s = s[:i_body] + js + s[i_body:]
     h = s.index("</head>"); return s[:h] + estilo(i) + s[h:]
 
+TERRENO = [("vis","Visita a obra","Terreno contra planos, punto por punto."),("muro","Muro","Eje, verticalidad y cota de un muro de contención."),
+           ("curv","Curvas","Replanteo horizontal, vertical y peralte.")]
+TITULOS = {t: (tit, d) for (t,_,d), tit in zip(TERRENO, ("Visita técnica a obra", "Control de muro de contención", "Curvas de caminos y peralte"))}
+ICONOS = {"vis": '<path d="M5 4h14v17H5z"/><path d="M9 4V2h6v2M8 12l3 3 5-6"/>', "muro": '<path d="M4 6h16v14H4zM4 11h16M4 16h16M10 6v5M14 11v5M10 16v4"/>', "curv": '<path d="M4 21C4 11 11 4 21 4"/><path d="M10 21c0-6 5-11 11-11"/>'}
+ICOLOR = {"vis": "#7a5c1e", "muro": "#8a4b2f", "curv": "#35618e"}
 NUEVOS = [("cub","Cubicación","Hormigón y movimiento de tierras desde cotas."),("fie","Enfierradura","Peso teórico de las barras de acero."),
           ("tra","Trazado","Escuadra con el método 3-4-5."),("pro","Programación","Ruta crítica y carta Gantt."),
+          *TERRENO,
           ("dron","Dron","Fotogrametría: plan de vuelo y control de calidad.")]
 
 def obralab(k, ruta):
@@ -94,22 +105,24 @@ def obralab(k, ruta):
     s = s.replace("Ian Franco Arias Carrasco", "Ian Arias Carrasco")
     curso = "Taller de Topografía Aplicada TPA0523 · " if k == "iplacex" else ""
     s = re.sub(r"<p>Taller de Topografía Aplicada TPA0523 · [^<]*</p>", f"<p>{curso}{OBRA_CARRERA}</p>", s)
-    s = sub(s, '<button data-t="reto">8 · Desafío</button>', "".join(f'<button data-t="{t}">{8+x} · {nom}</button>' for x,(t,nom,_) in enumerate(NUEVOS)) + '\n    <button data-t="reto">13 · Desafío</button>')
+    s = sub(s, '<button data-t="reto">8 · Desafío</button>', "".join(f'<button data-t="{t}">{8+x} · {nom}</button>' for x,(t,nom,_) in enumerate(NUEVOS)) + f'\n    <button data-t="reto">{8+len(NUEVOS)} · Desafío</button>')
     secs = "".join(f'<section id="s-{t}"><div id="gx-{t}"></div></section>\n' for t,_,_ in NUEVOS)
     s = sub(s, '<section id="s-reto">', secs + '<section id="s-reto">')
-    s = sub(s, "<li>Pon a prueba lo aprendido (módulo 8).</li>", "<li>Cubica, traza y programa la obra, y planifica un vuelo con dron (módulos 8 a 12).</li>\n        <li>Pon a prueba lo aprendido (módulo 13).</li>")
+    s = sub(s, "<li>Pon a prueba lo aprendido (módulo 8).</li>", "<li>Cubica, traza y programa la obra, y controla la obra y planifica un vuelo con dron (módulos 8 a 15).</li>\n        <li>Pon a prueba lo aprendido (módulo 16).</li>")
     refs = ('<div class="card" style="max-width:1200px;margin:0 auto 14px"><h3>Referencias</h3><p class="sub">Ghilani, C. D., y Wolf, P. R. (2015). <i>Elementary surveying: An introduction to geomatics</i> (14.ª ed.). Pearson.</p>'
+            '<p class="sub">American Association of State Highway and Transportation Officials. (2018). <i>A policy on geometric design of highways and streets</i> (7.ª ed.). AASHTO.</p>'
+            '<p class="sub">Dirección de Vialidad. (s. f.). <i>Manual de carreteras</i> (Vol. 3). Ministerio de Obras Públicas de Chile.</p>'
             '<p class="sub">Project Management Institute. (2021). <i>A guide to the project management body of knowledge (PMBOK guide)</i> (7.ª ed.). Project Management Institute.</p></div>')
     s = re.sub(r"<footer>.*?</footer>", lambda m: refs + eco("ObraLab", ruta) + f"\n<footer>ObraLab · {i['largo']} · Aplicación didáctica creada por el docente <b>Ian Arias Carrasco</b> · Uso académico.<br>Fotografías de equipos con fines ilustrativos (Topcon, Sokkia, Leica Geosystems, CHCNAV, Emlid, South). Mira virtual adaptada de MensuraLab.</footer>", s, flags=re.S)
     mods = "".join(f" ['{t}','{8+x}','{nom}','{d}'],\n" for x,(t,nom,d) in enumerate(NUEVOS))
-    js = sub(js, " ['reto','8','Desafío'", mods + " ['reto','13','Desafío'")
+    js = sub(js, " ['reto','8','Desafío'", mods + f" ['reto','{8+len(NUEVOS)}','Desafío'")
     if k != "iplacex":
         for old,new in (("#0000fc",i["p"]),("#15157a",i["d"]),("#1f1fb0",i["p"]),("#f5b800",i["a"]),("#eef0ff",i["s"])):
             css = css.replace(old,new); js = js.replace(old,new); s = s.replace(old,new)
     for p in (N / "src/obralab/img").glob("*"):
         u = data_uri(p); s = s.replace(f"img/{p.name}", u); js = js.replace(f"img/{p.name}", u)
     s = sub(s, '<link rel="stylesheet" href="style.css">', f"<style>\n{css}\n</style>\n{estilo(i)}")
-    return sub(s, '<script src="app.js"></script>', f"<script>\n{js}\n</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('obra.js')}\n</script>")
+    return sub(s, '<script src="app.js"></script>', f"<script>\n{js}\n</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('obra.js')}\n{read('terreno.js')}\n</script>")
 
 for prod, k, ruta in VERS:
     d = (ORAIZ if prod == "ObraLab" else R) / ruta; d.mkdir(parents=True, exist_ok=True)

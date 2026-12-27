@@ -24,6 +24,7 @@ ObraLab se publica en el repositorio [obralab](https://github.com/ayam-arias/obr
 | `nucleo/build.py` | Colores, nombres y carreras de cada institución | Las seis |
 | `nucleo/dron.js` | Fotogrametría con dron | Las seis |
 | `nucleo/comun.js`, `comun.css` | Funciones y estilo compartidos | Las seis |
+| `nucleo/terreno.js` | Visita a obra, muro y curvas | Las seis |
 | `nucleo/obra.js` | Cubicación, enfierradura, trazado y programación | Las tres ObraLab |
 | `nucleo/src/mensuralab.html` | Base de MensuraLab | Las tres MensuraLab |
 | `nucleo/src/obralab/` | Base de ObraLab | Las tres ObraLab |
@@ -45,6 +46,9 @@ Parte del código y de los textos se desarrolló con asistencia de Claude (Anthr
 | Replanteo | Replanteo de puntos |
 | Vuelo RPAS | Traslape longitudinal y lateral |
 | Fotogrametría | GSD, plan de vuelo y RMSE con puntos de chequeo |
+| Visita a obra | Terreno contra planos, con tolerancia definida por el usuario |
+| Muro de contención | Eje, verticalidad y cota |
+| Curvas | Horizontal, vertical y peralte |
 | GNSS | Constelaciones y posicionamiento |
 | Equipos | Catálogo de instrumental |
 | Unidades | Conversión de unidades |
