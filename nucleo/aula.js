@@ -62,6 +62,63 @@ var PLAN={
 }[C.lab];
 function ir(t){var b=document.querySelector('#nav button[data-t="'+t+'"]');if(b){b.click();window.scrollTo(0,0)}}
 
+/* ---------- Certificado de logro académico (PDF) y verificación ---------- */
+var LABN=C.lab==='obralab'?'ObraLab · Construcción':'MensuraLab · Topografía y Geodesia';
+var FRASE='Válido para canje por décimas u otra compensación académica con el profesor Ian Arias Carrasco.';
+function nombres(){var o={};PLAN.fases.forEach(function(x){x[1].forEach(function(u){o[u[0]]=u[1]})});return o}
+function fecha(t){return new Date(t).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Santiago'})}
+function lienzo(c){
+ var W=1754,H=1240,cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
+ var ac=getComputedStyle(document.documentElement).getPropertyValue('--gx-ac').trim()||'#f2a900',NV='#1B2A4A';
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle=NV;x.lineWidth=14;x.strokeRect(36,36,W-72,H-72);x.strokeStyle=ac;x.lineWidth=4;x.strokeRect(62,62,W-124,H-124);x.textAlign='center';
+ var t=function(txt,y,px,peso,col,cx,max){x.fillStyle=col||NV;x.font=(peso||'400')+' '+px+'px Arial, Helvetica, sans-serif';max=max||W-220;
+  while(px>14&&x.measureText(txt).width>max){px--;x.font=(peso||'400')+' '+px+'px Arial, Helvetica, sans-serif'}x.fillText(txt,cx||W/2,y)};
+ t('GeoIAN · '+LABN,150,34,'700');
+ t('LOGRO ACADÉMICO',255,84,'700');
+ x.fillStyle=ac;x.fillRect(W/2-170,282,340,8);
+ t('Se otorga a',350,32);
+ t(c.nombre,432,66,'700');
+ t('por completar el plan de estudio de '+LABN.split(' · ')[0]+' y aprobar todas sus evaluaciones.',498,32);
+ t('Asignatura: '+c.asignatura+(c.institucion?' · '+c.institucion:''),548,30,'700');
+ var N=nombres(),ks=Object.keys(N).filter(function(k){return c.detalle[k]!==undefined}),mit=Math.ceil(ks.length/2);
+ ks.forEach(function(k,i){t('✓ '+N[k]+': '+c.detalle[k]+' %',625+(i%mit)*44,28,'400','#222',i<mit?W*0.31:W*0.69,W*0.34)});
+ t('¡Cada evaluación aprobada es un paso más en tu formación! Sigue practicando.',928,30,'700');
+ x.fillStyle='#f3f4f6';x.fillRect(150,960,W-300,76);t(FRASE,1009,32,'700',NV,0,W-340);
+ t('Emitido el '+fecha(c.emitido)+' · Código de verificación: '+c.codigo,1086,28);
+ t('Verificar en '+location.origin+location.pathname+'?cert='+c.codigo,1128,22,'400','#444');
+ t('Reconocimiento de práctica formativa creado por el docente. No es un certificado oficial de la institución.',1166,20,'400','#555');
+ return cv;
+}
+/* PDF de una página A4 horizontal con la imagen del certificado, sin bibliotecas externas. */
+function pdf(cv){
+ var jpg=atob(cv.toDataURL('image/jpeg',0.92).split(',')[1]),cont='q 842 0 0 595 0 0 cm /I Do Q';
+ var obj=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 595]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
+  '<</Type/XObject/Subtype/Image/Width '+cv.width+'/Height '+cv.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>stream\n'+jpg+'\nendstream',
+  '<</Length '+cont.length+'>>stream\n'+cont+'\nendstream'];
+ var o='%PDF-1.4\n',pos=[];obj.forEach(function(b,i){pos.push(o.length);o+=(i+1)+' 0 obj\n'+b+'\nendobj\n'});
+ var xr=o.length;o+='xref\n0 6\n0000000000 65535 f \n'+pos.map(function(p){return ('000000000'+p).slice(-10)+' 00000 n \n'}).join('')+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF';
+ var u=new Uint8Array(o.length);for(var i=0;i<o.length;i++)u[i]=o.charCodeAt(i)&255;return new Blob([u],{type:'application/pdf'});
+}
+function certificar(b){
+ var m=G.el('au-cm');b.disabled=true;m.textContent='Generando certificado…';
+ rpc('lab_certificar',{p_token:yo.token,p_lab:C.lab}).then(function(r){b.disabled=false;if(!r.ok){m.textContent=r.error;return}
+  var a=document.createElement('a');a.href=URL.createObjectURL(pdf(lienzo(r)));a.download='logro-'+C.lab+'-'+r.codigo+'.pdf';document.body.appendChild(a);a.click();a.remove();
+  m.textContent='Certificado descargado. Código: '+r.codigo});
+}
+function logro(listo,todo){
+ var completo=listo===todo;
+ return '<div class="card"><h2>🏅 Tu logro académico</h2><p class="sub">'+(completo?'¡Completaste el plan! Descarga tu certificado y preséntalo a tu profesor.':'Aprueba las '+todo+' evaluaciones y descarga un certificado válido para canje por décimas u otra compensación académica con el profesor Ian Arias Carrasco. '+(listo?'Te faltan '+(todo-listo)+'. ¡Sigue así!':'¡Empieza hoy!'))+'</p>'+
+  (completo&&yo?'<button class="btn am" id="au-cert">Descargar certificado (PDF)</button>':completo?'<p class="sub">Para descargarlo necesitas una cuenta: créala arriba y rinde las evaluaciones con la sesión iniciada.</p>':'')+'<p class="au-msg" id="au-cm" role="status"></p></div>';
+}
+var VER=(location.search.match(/[?&]cert=([0-9A-Fa-f]{12})/)||[])[1];
+function verificador(){return '<div class="card"><h2>Verificar un certificado</h2><label for="au-cod">Código de 12 caracteres</label><input id="au-cod" autocomplete="off" value="'+esc(VER||'')+'"><button class="btn" id="au-ver">Verificar</button><div id="au-vr" role="status"></div></div>'}
+function verificar(){
+ var o=G.el('au-vr');o.textContent='Consultando…';
+ rpc('lab_verificar',{p_codigo:G.el('au-cod').value}).then(function(r){
+  if(!r.ok){o.innerHTML='<p class="au-sol mal">'+esc(r.error)+'</p>';return}
+  o.innerHTML='<p class="au-sol ok">Certificado auténtico.</p>'+G.tabla([['Nombre',esc(r.nombre)],['Asignatura',esc(r.asignatura)],['Institución',esc(r.institucion)],['Laboratorio',r.laboratorio==='obralab'?'ObraLab':'MensuraLab'],['Evaluaciones aprobadas',Object.keys(r.detalle).length],['Emitido',fecha(r.emitido)]])});
+}
+
 /* ---------- Pantalla del plan ---------- */
 var caja=G.el('gx-plan'),aviso='',modo='crear';
 function campo(id,rot,tipo,ac,val){return '<label for="'+id+'">'+rot+'</label><input id="'+id+'" type="'+tipo+'" autocomplete="'+ac+'" value="'+esc(val||'')+'">'}
@@ -71,7 +128,7 @@ function cuenta(){
  var crear=modo==='crear';
  return '<div class="card"><h2>'+(crear?'Cree su cuenta':'Ingrese a su cuenta')+'</h2><p class="sub">Con cuenta, su avance queda guardado y lo ve desde cualquier equipo. Sin cuenta puede practicar y el avance queda solo en este navegador.</p><form id="au-form" novalidate>'+
   (crear?campo('au-nom','Nombre y apellido','text','name'):'')+campo('au-cor',crear?'Correo (idealmente institucional)':'Correo','email','email')+campo('au-cla','Clave (8 caracteres o más)','password',crear?'new-password':'current-password')+
-  (crear?campo('au-asig','Asignatura que cursa','text','off')+'<label class="au-ok"><input type="checkbox" id="au-acepta"> <span>Acepto que se guarden mi nombre, correo, asignatura, institución y puntajes, solo para registrar mi avance de estudio. Puedo borrar mi cuenta cuando quiera. Los datos se alojan en Supabase y los administra el autor de la aplicación. No use una clave que ocupe en otro sitio.</span></label>':'')+
+  (crear?campo('au-asig','Asignatura que cursa','text','off')+'<label class="au-ok"><input type="checkbox" id="au-acepta"> <span>Acepto que se guarden mi nombre, correo, asignatura, institución y puntajes, para registrar mi avance de estudio y emitir mi certificado, que cualquiera que tenga su código puede verificar. Puedo borrar mi cuenta cuando quiera. Los datos se alojan en Supabase y los administra el autor de la aplicación. No use una clave que ocupe en otro sitio.</span></label>':'')+
   '<div class="au-bot"><button class="btn am" type="submit">'+(crear?'Crear cuenta':'Ingresar')+'</button><button class="btn" type="button" id="au-modo">'+(crear?'Ya tengo cuenta':'Crear cuenta nueva')+'</button></div></form><p class="au-msg" role="status">'+esc(aviso)+'</p></div>';
 }
 function aprobado(k){return (avance[k]||0)>=80}
@@ -81,7 +138,7 @@ function plan(){
   return '<div class="card"><h2>Fase '+(i+1)+'. '+fs[0]+'</h2><p class="sub">'+ok+' de '+fs[1].length+' evaluaciones aprobadas'+(ok===fs[1].length?' · Fase completada':'')+'</p>'+
    fs[1].map(function(u){var p=avance[u[0]];return '<div class="au-u'+(aprobado(u[0])?' ok':'')+'"><div><b>'+u[1]+'</b><span>'+(p===undefined?'Sin evaluar':'Mejor resultado: '+p+' %')+'</span></div><div class="au-bot">'+(u[2]?'<button class="btn" data-ir="'+u[2]+'">Practicar</button>':'')+'<button class="btn am" data-ev="'+u[0]+'">Evaluar</button></div></div>'}).join('')+'</div>'}).join('');
  var pct=Math.round(listo/todo*100);
- return '<div class="card"><h2>'+PLAN.titulo+'</h2><p class="sub">Cada evaluación trae 5 preguntas con datos al azar. Se aprueba con 4 correctas (80 %). Es práctica formativa, no una calificación oficial.</p><div class="au-barra"><i style="width:'+pct+'%"></i></div><p><b>'+pct+' %</b> del plan completado</p></div><div id="au-ev"></div>'+h;
+ return '<div class="card"><h2>'+PLAN.titulo+'</h2><p class="sub">Cada evaluación trae 5 preguntas con datos al azar. Se aprueba con 4 correctas (80 %). Es práctica formativa, no una calificación oficial.</p><div class="au-barra"><i style="width:'+pct+'%"></i></div><p><b>'+pct+' %</b> del plan completado</p></div><div id="au-ev"></div>'+h+logro(listo,todo)+verificador();
 }
 function pinta(){if(caja){caja.innerHTML=cuenta()+plan()}}
 function cargar(){if(!yo){pinta();return}rpc('lab_mi_avance',{p_token:yo.token,p_lab:C.lab}).then(function(r){if(r.ok)avance=r.avance;else if(r.error==='Sesión vencida.'){yo=null;poner('geoian.aula.sesion',null);avance=leer(LS)||{};aviso=r.error;modo='entrar'}pinta()})}
@@ -112,6 +169,8 @@ if(caja){
   if(b.dataset.ir)ir(b.dataset.ir);
   else if(b.dataset.ev)evaluar(b.dataset.ev);
   else if(b.id==='au-modo'){modo=modo==='crear'?'entrar':'crear';aviso='';pinta()}
+  else if(b.id==='au-cert')certificar(b);
+  else if(b.id==='au-ver')verificar();
   else if(b.id==='au-salir'){rpc('lab_asignatura',{p_token:'',p_asignatura:''});salir()}
   else if(b.id==='au-cambiar'){var a=G.el('au-asig').value;rpc('lab_asignatura',{p_token:yo.token,p_asignatura:a}).then(function(r){aviso=r.ok?'Asignatura guardada.':r.error;if(r.ok){yo.asignatura=a;poner('geoian.aula.sesion',yo)}pinta()})}
   else if(b.id==='au-borrar'){if(confirm('Se borrarán su cuenta y todo su avance. No se puede deshacer.'))rpc('lab_borrar_cuenta',{p_token:yo.token}).then(function(r){aviso=r.ok?'Cuenta borrada.':r.error;if(r.ok)salir();else pinta()})}
@@ -120,6 +179,7 @@ if(caja){
   if(modo==='crear')rpc('lab_registrar',{p_nombre:v('au-nom'),p_correo:v('au-cor'),p_clave:v('au-cla'),p_asignatura:v('au-asig'),p_institucion:C.inst,p_acepta:G.el('au-acepta').checked}).then(entrar);
   else rpc('lab_entrar',{p_correo:v('au-cor'),p_clave:v('au-cla')}).then(entrar)});
  cargar();
+ if(VER)setTimeout(function(){ir('plan');var x=G.el('au-ver');if(x){x.scrollIntoView();x.click()}},600);
  document.querySelectorAll('#nav button[data-t="plan"]').forEach(function(b){b.addEventListener('click',function(){if(!G.el('au-fin'))pinta()})});
 }
 

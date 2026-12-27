@@ -72,3 +72,5 @@ GitHub también entrega la cita en APA y BibTeX con el botón "Cite this reposit
 ## Plan de estudio y cuentas (27-12-2026)
 
 Cada versión tiene un plan de estudio por fases, evaluaciones de 5 preguntas con datos al azar (se aprueba con 80 %) y avance guardado. La cuenta pide nombre, correo, clave y asignatura; se puede borrar desde la misma página. Las claves se guardan cifradas (bcrypt) en Supabase, con el esquema `sql/aula.sql` del repositorio mensuralab. No hay recuperación de clave por correo. Las evaluaciones se corrigen en el navegador: son práctica formativa, no calificación oficial. Fotografías de laboratorio: USGS, dominio público (crédito en cada imagen).
+
+El plan completo entrega un certificado de "Logro académico" en PDF con código de verificación (se comprueba en la misma página). Es un reconocimiento del docente, no un certificado oficial de la institución.

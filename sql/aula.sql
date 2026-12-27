@@ -110,3 +110,43 @@ end $$;
 revoke execute on function public.lab_sesion_nueva(uuid), public.lab_quien(text) from public, anon, authenticated;
 revoke execute on function public.lab_registrar(text,text,text,text,text,boolean), public.lab_entrar(text,text), public.lab_guardar(text,text,text,int), public.lab_mi_avance(text,text), public.lab_asignatura(text,text), public.lab_borrar_cuenta(text) from public;
 grant execute on function public.lab_registrar(text,text,text,text,text,boolean), public.lab_entrar(text,text), public.lab_guardar(text,text,text,int), public.lab_mi_avance(text,text), public.lab_asignatura(text,text), public.lab_borrar_cuenta(text) to anon;
+
+-- Certificados (27-12-2026)
+create table if not exists public.lab_certificados(
+  codigo text primary key,
+  usuario uuid not null references public.lab_usuarios(id) on delete cascade,
+  laboratorio text not null, nombre text not null, asignatura text not null, institucion text not null,
+  detalle jsonb not null, emitido timestamptz not null default now(),
+  unique(usuario,laboratorio));
+alter table public.lab_certificados enable row level security;
+revoke all on public.lab_certificados from anon, authenticated;
+
+create or replace function public.lab_certificar(p_token text,p_lab text) returns json
+language plpgsql security definer set search_path='' as $$
+declare v uuid := public.lab_quien(p_token); req text[]; det jsonb; n int; u public.lab_usuarios; c public.lab_certificados;
+begin
+  if v is null then return json_build_object('ok',false,'error','Sesión vencida.'); end if;
+  req := case p_lab
+    when 'mensuralab' then array['errores','escala','nivelacion','distancias','poligonal','dron','curvas','muro']
+    when 'obralab' then array['nivelacion','escuadra','cubicacion','humedad','granulometria','atterberg','enfierradura','programacion','muro','curvas','dron'] end;
+  if req is null then return json_build_object('ok',false,'error','Dato no válido.'); end if;
+  select jsonb_object_agg(item,mejor), count(*) into det, n from public.lab_avance where usuario=v and laboratorio=p_lab and item=any(req) and mejor>=80;
+  if n < array_length(req,1) then return json_build_object('ok',false,'error','Aún faltan evaluaciones por aprobar.'); end if;
+  select * into u from public.lab_usuarios where id=v;
+  insert into public.lab_certificados as x(codigo,usuario,laboratorio,nombre,asignatura,institucion,detalle)
+  values (upper(encode(extensions.gen_random_bytes(6),'hex')),v,p_lab,u.nombre,u.asignatura,u.institucion,det)
+  on conflict (usuario,laboratorio) do update set asignatura=excluded.asignatura, detalle=excluded.detalle
+  returning * into c;
+  return json_build_object('ok',true,'codigo',c.codigo,'nombre',c.nombre,'asignatura',c.asignatura,'institucion',c.institucion,'detalle',c.detalle,'emitido',c.emitido);
+end $$;
+
+create or replace function public.lab_verificar(p_codigo text) returns json
+language plpgsql security definer set search_path='' as $$
+declare c public.lab_certificados;
+begin
+  select * into c from public.lab_certificados where codigo=upper(regexp_replace(coalesce(p_codigo,''),'[^0-9A-Fa-f]','','g'));
+  if c.codigo is null then return json_build_object('ok',false,'error','No existe un certificado con ese código.'); end if;
+  return json_build_object('ok',true,'codigo',c.codigo,'nombre',c.nombre,'asignatura',c.asignatura,'institucion',c.institucion,'laboratorio',c.laboratorio,'detalle',c.detalle,'emitido',c.emitido);
+end $$;
+revoke execute on function public.lab_certificar(text,text), public.lab_verificar(text) from public;
+grant execute on function public.lab_certificar(text,text), public.lab_verificar(text) to anon;
