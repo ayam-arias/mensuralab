@@ -8,6 +8,11 @@ OBASE = "https://ayam-arias.github.io/obralab/"
 ORAIZ = R.parent / "obralab"   # repositorio propio de ObraLab, clonado al lado de este
 read = lambda p: (N / p).read_text(encoding="utf-8")
 
+def logo_cert():
+    # logo GeoIAN para el certificado
+    import json
+    return "window.GX_CFG.logo=" + json.dumps(read("geoian-logo-dark.svg")).replace("</", "<\\/") + ";\n"
+
 def sub(s, old, new, count=0):
     """Reemplazo que falla si el texto ya no existe, para no publicar a medias."""
     assert old in s, "No se encontró: " + old[:70]
@@ -88,7 +93,7 @@ def mensuralab(k, ruta):
     s = sub(s, "<footer>", eco("MensuraLab", ruta) + "\n<footer>")
     s = sub(s, '<h3>Referencias</h3>', '<h3>Referencias</h3>\n    <p class="ref">American Association of State Highway and Transportation Officials. (2018). <i>A policy on geometric design of highways and streets</i> (7.ª ed.). AASHTO.</p>\n    <p class="ref">Dirección de Vialidad. (s. f.). <i>Manual de carreteras</i> (Vol. 3). Ministerio de Obras Públicas de Chile.</p>')
     i_body = s.rindex("</body>")
-    js = f"<script>window.GX_CFG={{lab:'mensuralab',inst:'{i['nom']}'}}</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('terreno.js')}\n{read('aula.js')}\n</script>\n"
+    js = f"<script>window.GX_CFG={{lab:'mensuralab',inst:'{i['nom']}'}}</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('terreno.js')}\n{logo_cert()}{read('aula.js')}\n</script>\n"
     s = s[:i_body] + js + s[i_body:]
     h = s.index("</head>"); return s[:h] + estilo(i) + s[h:]
 
@@ -132,7 +137,7 @@ def obralab(k, ruta):
     for p in (N / "src/obralab/img").glob("*"):
         u = data_uri(p); s = s.replace(f"img/{p.name}", u); js = js.replace(f"img/{p.name}", u)
     s = sub(s, '<link rel="stylesheet" href="style.css">', f"<style>\n{css}\n</style>\n{estilo(i)}")
-    return sub(s, '<script src="app.js"></script>', f"<script>\n{js}\n</script>\n<script>window.GX_CFG={{lab:'obralab',inst:'{i['nom']}'}}</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('obra.js')}\n{read('terreno.js')}\n{read('aula.js')}\n</script>")
+    return sub(s, '<script src="app.js"></script>', f"<script>\n{js}\n</script>\n<script>window.GX_CFG={{lab:'obralab',inst:'{i['nom']}'}}</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('obra.js')}\n{read('terreno.js')}\n{logo_cert()}{read('aula.js')}\n</script>")
 
 for prod, k, ruta in VERS:
     d = (ORAIZ if prod == "ObraLab" else R) / ruta; d.mkdir(parents=True, exist_ok=True)
