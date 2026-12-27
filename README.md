@@ -68,3 +68,7 @@ Las fotografías y los logos de equipos pertenecen a sus fabricantes y se muestr
 Arias-Carrasco, I. (2026). *MensuraLab: laboratorio virtual de instrumental topográfico y GNSS* [Software]. GitHub. https://github.com/ayam-arias/mensuralab
 
 GitHub también entrega la cita en APA y BibTeX con el botón "Cite this repository".
+
+## Plan de estudio y cuentas (27-12-2026)
+
+Cada versión tiene un plan de estudio por fases, evaluaciones de 5 preguntas con datos al azar (se aprueba con 80 %) y avance guardado. La cuenta pide nombre, correo, clave y asignatura; se puede borrar desde la misma página. Las claves se guardan cifradas (bcrypt) en Supabase, con el esquema `sql/aula.sql` del repositorio mensuralab. No hay recuperación de clave por correo. Las evaluaciones se corrigen en el navegador: son práctica formativa, no calificación oficial. Fotografías de laboratorio: USGS, dominio público (crédito en cada imagen).

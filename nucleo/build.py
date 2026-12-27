@@ -80,10 +80,15 @@ def mensuralab(k, ruta):
     s = sub(s, '<section id="gnss">', "".join(f'<section id="{t}"><div id="gx-{t}"></div></section>\n' for t,_,_ in TERRENO) + '<section id="gnss">')
     s = sub(s, "  uni: '<path", "".join(f"  {t}: '{ICONOS[t]}',\n" for t,_,_ in TERRENO) + "  uni: '<path")
     s = sub(s, '  gnss: ["GNSS', "".join(f'  {t}: ["{tit}", "{d}", "{ICOLOR[t]}"],\n' for t,(tit,d) in TITULOS.items()) + '  gnss: ["GNSS')
+    # aula: plan de estudio y teoría de errores
+    s = sub(s, '<button data-t="mira">', '<button data-t="plan">Plan de estudio</button>\n    <button data-t="err">Errores</button>\n    <button data-t="mira">')
+    s = sub(s, '<section id="foto">', '<section id="plan"><div id="gx-plan"></div></section>\n<section id="err"><div id="gx-err"></div></section>\n<section id="foto">')
+    s = sub(s, "  uni: '<path", "".join(f"  {t}: '{ICONOS[t]}',\n" for t in ("plan","err")) + "  uni: '<path")
+    s = sub(s, '  gnss: ["GNSS', '  plan: ["Plan de estudio", "Su cuenta, sus fases y sus evaluaciones.", "#1f5c8b"],\n  err: ["Teoría de errores", "Mida, repita y estime la precisión.", "#7b3f7d"],\n  gnss: ["GNSS')
     s = sub(s, "<footer>", eco("MensuraLab", ruta) + "\n<footer>")
     s = sub(s, '<h3>Referencias</h3>', '<h3>Referencias</h3>\n    <p class="ref">American Association of State Highway and Transportation Officials. (2018). <i>A policy on geometric design of highways and streets</i> (7.ª ed.). AASHTO.</p>\n    <p class="ref">Dirección de Vialidad. (s. f.). <i>Manual de carreteras</i> (Vol. 3). Ministerio de Obras Públicas de Chile.</p>')
     i_body = s.rindex("</body>")
-    js = f"<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('terreno.js')}\n</script>\n"
+    js = f"<script>window.GX_CFG={{lab:'mensuralab',inst:'{i['nom']}'}}</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('terreno.js')}\n{read('aula.js')}\n</script>\n"
     s = s[:i_body] + js + s[i_body:]
     h = s.index("</head>"); return s[:h] + estilo(i) + s[h:]
 
@@ -91,8 +96,10 @@ TERRENO = [("vis","Visita a obra","Terreno contra planos, punto por punto."),("m
            ("curv","Curvas","Replanteo horizontal, vertical y peralte.")]
 TITULOS = {t: (tit, d) for (t,_,d), tit in zip(TERRENO, ("Visita técnica a obra", "Control de muro de contención", "Curvas de caminos y peralte"))}
 ICONOS = {"vis": '<path d="M5 4h14v17H5z"/><path d="M9 4V2h6v2M8 12l3 3 5-6"/>', "muro": '<path d="M4 6h16v14H4zM4 11h16M4 16h16M10 6v5M14 11v5M10 16v4"/>', "curv": '<path d="M4 21C4 11 11 4 21 4"/><path d="M10 21c0-6 5-11 11-11"/>'}
+ICONOS.update({"plan": '<path d="M4 5h16v15H4z"/><path d="M8 3v4M16 3v4M4 10h16M8 15l3 3 5-5"/>', "err": '<path d="M3 19h18"/><path d="M4 19c4 0 4-13 8-13s4 13 8 13"/>'})
 ICOLOR = {"vis": "#7a5c1e", "muro": "#8a4b2f", "curv": "#35618e"}
-NUEVOS = [("cub","Cubicación","Hormigón y movimiento de tierras desde cotas."),("fie","Enfierradura","Peso teórico de las barras de acero."),
+SUELOS = [("hum","Humedad","Ensayo de humedad y grado de compactación."),("gran","Granulometría","Tamizado y curva granulométrica.")]
+NUEVOS = [*SUELOS,("cub","Cubicación","Hormigón y movimiento de tierras desde cotas."),("fie","Enfierradura","Peso teórico de las barras de acero."),
           ("tra","Trazado","Escuadra con el método 3-4-5."),("pro","Programación","Ruta crítica y carta Gantt."),
           *TERRENO,
           ("dron","Dron","Fotogrametría: plan de vuelo y control de calidad.")]
@@ -106,15 +113,18 @@ def obralab(k, ruta):
     curso = "Taller de Topografía Aplicada TPA0523 · " if k == "iplacex" else ""
     s = re.sub(r"<p>Taller de Topografía Aplicada TPA0523 · [^<]*</p>", f"<p>{curso}{OBRA_CARRERA}</p>", s)
     s = sub(s, '<button data-t="reto">8 · Desafío</button>', "".join(f'<button data-t="{t}">{8+x} · {nom}</button>' for x,(t,nom,_) in enumerate(NUEVOS)) + f'\n    <button data-t="reto">{8+len(NUEVOS)} · Desafío</button>')
-    secs = "".join(f'<section id="s-{t}"><div id="gx-{t}"></div></section>\n' for t,_,_ in NUEVOS)
+    s = sub(s, '<button data-t="mira">', '<button data-t="plan">Plan de estudio</button>\n    <button data-t="mira">') if '<button data-t="mira">' in s else s
+    secs = '<section id="s-plan"><div id="gx-plan"></div></section>\n' + "".join(f'<section id="s-{t}"><div id="gx-{t}"></div></section>\n' for t,_,_ in NUEVOS)
     s = sub(s, '<section id="s-reto">', secs + '<section id="s-reto">')
-    s = sub(s, "<li>Pon a prueba lo aprendido (módulo 8).</li>", "<li>Cubica, traza y programa la obra, y controla la obra y planifica un vuelo con dron (módulos 8 a 15).</li>\n        <li>Pon a prueba lo aprendido (módulo 16).</li>")
+    s = sub(s, "<li>Pon a prueba lo aprendido (módulo 8).</li>", f"<li>Ensaya suelos, cubica, traza, programa y controla la obra, y planifica un vuelo con dron (módulos 8 a {7+len(NUEVOS)}).</li>\n        <li>Pon a prueba lo aprendido (módulo {8+len(NUEVOS)}) y sigue tu plan de estudio.</li>")
     refs = ('<div class="card" style="max-width:1200px;margin:0 auto 14px"><h3>Referencias</h3><p class="sub">Ghilani, C. D., y Wolf, P. R. (2015). <i>Elementary surveying: An introduction to geomatics</i> (14.ª ed.). Pearson.</p>'
             '<p class="sub">American Association of State Highway and Transportation Officials. (2018). <i>A policy on geometric design of highways and streets</i> (7.ª ed.). AASHTO.</p>'
             '<p class="sub">Dirección de Vialidad. (s. f.). <i>Manual de carreteras</i> (Vol. 3). Ministerio de Obras Públicas de Chile.</p>'
             '<p class="sub">Project Management Institute. (2021). <i>A guide to the project management body of knowledge (PMBOK guide)</i> (7.ª ed.). Project Management Institute.</p></div>')
     s = re.sub(r"<footer>.*?</footer>", lambda m: refs + eco("ObraLab", ruta) + f"\n<footer>ObraLab · {i['largo']} · Aplicación didáctica creada por el docente <b>Ian Arias Carrasco</b> · Uso académico.<br>Fotografías de equipos con fines ilustrativos (Topcon, Sokkia, Leica Geosystems, CHCNAV, Emlid, South). Mira virtual adaptada de MensuraLab.</footer>", s, flags=re.S)
     mods = "".join(f" ['{t}','{8+x}','{nom}','{d}'],\n" for x,(t,nom,d) in enumerate(NUEVOS))
+    mods0 = " ['plan','★','Plan de estudio','Tu cuenta, tus fases y tus evaluaciones.'],\n"
+    js = sub(js, " ['mira','1',", mods0 + " ['mira','1',")
     js = sub(js, " ['reto','8','Desafío'", mods + f" ['reto','{8+len(NUEVOS)}','Desafío'")
     if k != "iplacex":
         for old,new in (("#0000fc",i["p"]),("#15157a",i["d"]),("#1f1fb0",i["p"]),("#f5b800",i["a"]),("#eef0ff",i["s"])):
@@ -122,7 +132,7 @@ def obralab(k, ruta):
     for p in (N / "src/obralab/img").glob("*"):
         u = data_uri(p); s = s.replace(f"img/{p.name}", u); js = js.replace(f"img/{p.name}", u)
     s = sub(s, '<link rel="stylesheet" href="style.css">', f"<style>\n{css}\n</style>\n{estilo(i)}")
-    return sub(s, '<script src="app.js"></script>', f"<script>\n{js}\n</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('obra.js')}\n{read('terreno.js')}\n</script>")
+    return sub(s, '<script src="app.js"></script>', f"<script>\n{js}\n</script>\n<script>window.GX_CFG={{lab:'obralab',inst:'{i['nom']}'}}</script>\n<script>\n{read('comun.js')}\n{read('dron.js')}\n{read('obra.js')}\n{read('terreno.js')}\n{read('aula.js')}\n</script>")
 
 for prod, k, ruta in VERS:
     d = (ORAIZ if prod == "ObraLab" else R) / ruta; d.mkdir(parents=True, exist_ok=True)
